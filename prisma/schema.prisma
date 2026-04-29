@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Memory {
+  id          String   @id @default(cuid())
+  projectId   String   @map("project_id")
+  type        String
+  title       String
+  content     String
+  embeddingId String?  @map("embedding_id")
+  priority    Int      @default(0)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("memories")
+}
+
+model SymbolGraph {
+  id           String @id @default(cuid())
+  sourceSymbol String @map("source_symbol")
+  targetSymbol String @map("target_symbol")
+  relationType String @map("relation_type")
+  projectId    String @map("project_id")
+
+  @@map("symbol_graph")
+}
+
+model ModelUsage {
+  id          String   @id @default(cuid())
+  taskId      String?  @map("task_id")
+  provider    String
+  model       String
+  tokens      Int
+  latencyMs   Int      @map("latency_ms")
+  successRate Float    @default(1.0) @map("success_rate")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("model_usage")
+}
+
+model PromptCache {
+  id              String   @id @default(cuid())
+  taskPattern     String   @map("task_pattern")
+  optimizedPrompt String   @map("optimized_prompt")
+  usageCount      Int      @default(0) @map("usage_count")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("prompt_cache")
+}
+
+model TaskHistory {
+  id         String   @id @default(cuid())
+  taskType   String   @map("task_type")
+  prompt     String
+  result     String
+  status     String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("task_history")
+}
